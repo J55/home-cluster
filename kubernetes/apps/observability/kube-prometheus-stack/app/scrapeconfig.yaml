@@ -41,6 +41,13 @@ spec:
         - jetkvm1.internal
         - jetkvm2.internal
   metricsPath: /metrics
+  basicAuth:
+    username:
+      name: jetkvm-secret
+      key: username
+    password:
+      name: jetkvm-secret
+      key: password
   relabelings:
     - action: replace
       targetLabel: job
