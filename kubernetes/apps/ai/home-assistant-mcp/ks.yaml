@@ -16,14 +16,6 @@ spec:
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
-  patches:
-    - target:
-        group: volsync.backube
-        kind: ReplicationDestination
-      patch: |-
-        - op: add
-          path: /spec/kopia/sourceIdentity/sourceNamespace
-          value: home
   prune: true
   sourceRef:
     kind: GitRepository

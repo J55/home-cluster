@@ -6,7 +6,7 @@ metadata:
   name: ${APP}-postgres
 spec:
   configuration:
-    destinationPath: s3://cloudnative-pg/${APP}/
+    destinationPath: s3://cnpg/${APP}/
     endpointURL: http://galactus.internal:3900
     s3Credentials:
       accessKeyId:
