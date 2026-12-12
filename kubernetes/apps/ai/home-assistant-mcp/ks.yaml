@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: home-assistant-mcp
+spec:
+  components:
+    - ../../../../components/volsync
+  interval: 1h
+  path: ./kubernetes/apps/ai/home-assistant-mcp/app
+  postBuild:
+    substitute:
+      APP: home-assistant-mcp
+      VOLSYNC_CAPACITY: 10Gi
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  patches:
+    - target:
+        group: volsync.backube
+        kind: ReplicationDestination
+      patch: |-
+        - op: add
+          path: /spec/kopia/sourceIdentity/sourceNamespace
+          value: home
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: ai
+  wait: false
