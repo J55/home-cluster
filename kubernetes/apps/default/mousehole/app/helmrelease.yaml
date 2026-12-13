@@ -1,0 +1,94 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mousehole
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mousehole
+  interval: 1h
+  values:
+    controllers:
+      mousehole:
+        containers:
+          app:
+            image:
+              repository: docker.io/tmmrtn/mousehole
+              tag: 0.6.0@sha256:d0f25e13d63b4fff3319c0ed53f9d5390b4f7d0a693356bee385dfb377b6709d
+            env:
+              TZ: America/New_York
+              MOUSEHOLE_PORT: &port 5010
+              MOUSEHOLE_STATE_DIR_PATH: /config
+              MOUSEHOLE_MAM_REQUEST_TIMEOUT_SECONDS: "30"
+              MOUSEHOLE_INSECURE_ALLOW_NO_AUTH: "true"
+              MOUSEHOLE_ALLOWED_HOSTS: "{{ .Release.Name }}.${SECRET_DOMAIN}"
+              # TLS ends at Envoy, so the https origin has to be listed
+              MOUSEHOLE_ALLOWED_ORIGINS: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      annotations:
+        k8s.v1.cni.cncf.io/networks: |-
+          [{
+            "name": "vpn",
+            "namespace": "kube-system",
+            "ips": ["192.168.40.31/24"]
+          }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: http
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.${SECRET_DOMAIN}"
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/icon: mdi-rodent
+          gethomepage.dev/name: Mousehole
+          gethomepage.dev/group: Downloads
+          gethomepage.dev/description: MaM Seedbox IP Updater
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      config:
+        existingClaim: "{{ .Release.Name }}"
+      tmp:
+        type: emptyDir
