@@ -90,7 +90,7 @@ spec:
           gethomepage.dev/description: Web Interface for qBittorrent
           gethomepage.dev/widget.type: qui
           gethomepage.dev/widget.url: "http://qui.default.svc.cluster.local"
-          gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_QUI_API_KEY}}" }}'
+          gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_QUI_API_KEY}}" }}'
         parentRefs:
           - name: envoy-internal
             namespace: network
