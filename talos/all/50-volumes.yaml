@@ -1,0 +1,13 @@
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  diskSelector:
+    match: system_disk # Keep it on the system disk
+  minSize: 2GiB
+  maxSize: 100GiB
+  grow: false
+# Talos 1.15 turns this on for new installs; these nodes run without it
+mount:
+  secure: false

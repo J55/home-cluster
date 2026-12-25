@@ -1,0 +1,14 @@
+# Talos 1.15 adds these to new clusters. They are switched off so that moving
+# to topf does not change how the nodes behave. Enable them separately.
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: false
+---
+apiVersion: v1alpha1
+kind: WorkloadResourceConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+$patch: delete

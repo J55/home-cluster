@@ -6,15 +6,16 @@ tasks:
   talos:
     desc: Bootstrap the Talos cluster
     dir: '{{.TALOS_DIR}}'
+    interactive: true
     cmds:
-      - '[ -f talsecret.sops.yaml ] || talhelper gensecret > talsecret.sops.yaml'
-      - talhelper genconfig
-      - talhelper gencommand apply --extra-flags="--insecure" | bash
-      - until talhelper gencommand bootstrap | bash; do sleep 10; done
-      - until talhelper gencommand kubeconfig --extra-flags="{{.ROOT_DIR}} --force" | bash; do sleep 10; done
+      # generates and encrypts talsecret.sops.yaml only if there is none
+      - topf secrets --confirm=false > /dev/null
+      - topf apply --auto-bootstrap
+      - task: :talos:talosconfig
+      - until task talos:kubeconfig; do sleep 10; done
     preconditions:
-      - test -f {{.TALOS_DIR}}/talconfig.yaml
-      - which talhelper talosctl
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - which topf talosctl sops yq
 
   apps:
     desc: Bootstrap apps into the Talos cluster
