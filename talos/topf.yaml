@@ -1,0 +1,58 @@
+---
+clusterName: kubernetes
+clusterEndpoint: https://k8s.internal:6443
+# renovate: datasource=custom.talos-factory depName=siderolabs/talos
+talosVersion: v1.15.0
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.38.0
+secretsPath: talsecret.sops.yaml
+
+nodes:
+  # Raspberry Pi control planes
+  # schematic: rpi_generic overlay, iscsi-tools, util-linux-tools
+  - host: rpileader0
+    ip: 192.168.20.20
+    role: control-plane
+    schematicId: &rpi f8a903f101ce10f686476024898734bb6b36353cc4d41f348514db9004ec0a9d
+    data:
+      installDisk: /dev/sda
+  - host: rpileader1
+    ip: 192.168.20.21
+    role: control-plane
+    schematicId: *rpi
+    data:
+      installDisk: /dev/sda
+  - host: rpileader2
+    ip: 192.168.20.22
+    role: control-plane
+    schematicId: *rpi
+    data:
+      installDisk: /dev/sda
+
+  # NUC workers
+  # schematic: i915, intel-ucode, iscsi-tools, mei, util-linux-tools
+  # Each also has a Samsung 990 PRO 1TB used as a raw block device by Rook-Ceph
+  - host: nucnode0
+    ip: 192.168.20.30
+    role: worker
+    classes: [nuc]
+    schematicId: &nuc 8d37fcc01bb9173406853e7fd97ad9eda40732043f88e09dafe55e53fcf4b510
+    data:
+      installDisk: /dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b4b9f7b5f
+      macPrefix: "88:ae:dd:72:"
+  - host: nucnode1
+    ip: 192.168.20.31
+    role: worker
+    classes: [nuc]
+    schematicId: *nuc
+    data:
+      installDisk: /dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b4ba4acd7
+      macPrefix: "88:ae:dd:74:"
+  - host: nucnode2
+    ip: 192.168.20.32
+    role: worker
+    classes: [nuc]
+    schematicId: *nuc
+    data:
+      installDisk: /dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b41c281be
+      macPrefix: "88:ae:dd:73:"

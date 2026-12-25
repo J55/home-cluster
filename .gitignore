@@ -22,3 +22,6 @@ talosconfig
 .venv/
 .DS_Store
 Thumbs.db
+# topf render writes plaintext secrets here
+talos/output/
+/output/
