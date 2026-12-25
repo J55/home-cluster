@@ -16,6 +16,22 @@ tasks:
       - test -f {{.TALOS_DIR}}/talsecret.sops.yaml
       - which topf talosctl yq
 
+  nodes:
+    desc: List all nodes and their current state
+    dir: '{{.TALOS_DIR}}'
+    cmd: topf nodes
+    preconditions: *preconditions
+
+  render:
+    desc: Render Talos machine configs to talos/output and validate them
+    dir: '{{.TALOS_DIR}}'
+    cmds:
+      # the output is gitignored and holds cluster secrets in plain text
+      - rm -rf output
+      - topf render --confirm=false --output output
+      - for f in output/*.yaml; do talosctl validate --mode metal --strict --config "$f" || exit 1; done
+    preconditions: *preconditions
+
   apply:
     desc: Apply Talos config to all nodes, shows a diff and asks first [MODE=auto]
     dir: '{{.TALOS_DIR}}'
@@ -72,6 +88,34 @@ tasks:
     prompt: This will destroy your cluster and reset the nodes back to maintenance mode... continue?
     cmd: topf reset --graceful=false --reboot {{if eq .CLI_FORCE true}}--wipe-mode all{{else}}--wipe-mode system-disk --system-labels-to-wipe STATE,EPHEMERAL{{end}}
     preconditions: *preconditions
+
+  reset-node:
+    desc: Reset one node back to maintenance mode [NODE=required]
+    dir: '{{.TALOS_DIR}}'
+    interactive: true
+    prompt: This will wipe {{.NODE}} and reset it to maintenance mode... continue?
+    # graceful drains the node and leaves etcd first; --force skips that for a
+    # broken node
+    cmd: topf reset --nodes-filter '^{{.NODE}}$' --graceful={{if eq .CLI_FORCE true}}false{{else}}true{{end}} --reboot --wipe-mode system-disk --system-labels-to-wipe STATE,EPHEMERAL
+    requires:
+      vars: [NODE]
+    preconditions:
+      - test -f {{.TALOS_DIR}}/talsecret.sops.yaml
+      - yq --exit-status '.nodes[] | select(.host == "{{.NODE}}")' {{.TALOS_DIR}}/topf.yaml
+      - which topf yq
+
+  etcd-snapshot:
+    desc: Save an etcd snapshot to .private/etcd
+    # holds every object in the cluster; .private/ is gitignored
+    cmds:
+      - mkdir -p {{.ROOT_DIR}}/.private/etcd
+      - talosctl --nodes {{.CONTROLPLANE}} etcd snapshot {{.ROOT_DIR}}/.private/etcd/$(date +%Y%m%d-%H%M%S).snapshot
+    vars:
+      CONTROLPLANE:
+        sh: yq '[.nodes[] | select(.role == "control-plane")][0].ip' {{.TALOS_DIR}}/topf.yaml
+    preconditions:
+      - test -f {{.TALOSCONFIG}}
+      - which talosctl yq
 
   talosconfig:
     desc: Regenerate talosconfig (its certificate lasts a year)

@@ -10,7 +10,27 @@ tasks:
     cmds:
       # generates and encrypts talsecret.sops.yaml only if there is none
       - topf secrets --confirm=false > /dev/null
-      - topf apply --auto-bootstrap
+      # topf bootstraps the first control plane. If it was reset while another one
+      # still runs etcd, --auto-bootstrap would start a second etcd cluster on it.
+      # Unreachable nodes report "unknown"; topf apply aborts on those anyway.
+      - |
+        set -o pipefail
+        if ! first="$(topf nodes --output yaml | yq '
+            map(select(.node.role == "control-plane"))
+            | select(.[0].machineStatus.stage == "maintenance")
+            | select(.[1:] | any_c(.machineStatus.stage != "maintenance" and .machineStatus.stage != "unknown"))
+            | .[0].node.host
+        ')"; then
+          echo "Failed to query the nodes" >&2
+          exit 1
+        fi
+        if [ -n "$first" ]; then
+          echo "Cluster is already bootstrapped; re-join $first with: task talos:apply-node NODE=$first" >&2
+          exit 1
+        fi
+      # nodes stay NotReady until bootstrap:apps installs the CNI, which would
+      # otherwise stop a re-run
+      - topf apply --auto-bootstrap --allow-not-ready --skip-stabilization
       - task: :talos:talosconfig
       - until task talos:kubeconfig; do sleep 10; done
     preconditions:
