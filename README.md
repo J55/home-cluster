@@ -112,7 +112,6 @@ There are two gateways. Apps on `envoy-internal` are reachable only from my netw
 |---|---|---|
 | Application volumes | Rook-Ceph, three replicas across the NUCs | VolSync and Kopia, hourly, to the NAS |
 | Postgres | Local volumes on the NUCs, two instances | CloudNativePG, daily plus WAL, to [Garage](https://garagehq.deuxfleurs.fr) on the NAS |
-| Media | NFS shares on the NAS | |
 
 Apps that depend on the NAS scale to zero when it is unreachable, and come back when it returns.
 
@@ -186,7 +185,7 @@ Tools are managed with [mise](https://mise.jdx.dev), and common jobs are [Task](
 
 ## 🙏 Thanks
 
-This cluster started from the [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template) created by onedr0p. Thanks to everyone in the [Home Operations](https://discord.gg/home-operations) community, and to [kubesearch.dev](https://kubesearch.dev) for making it easy to see how others do things.
+Thank you to onedr0p, as this cluster started from the [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template). Thanks to everyone in the [Home Operations](https://discord.gg/home-operations) community, and to [kubesearch.dev](https://kubesearch.dev) for making it easy to see how others do things.
 
 A few of the repositories I borrow ideas from:
 
