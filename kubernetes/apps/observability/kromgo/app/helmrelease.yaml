@@ -14,21 +14,20 @@ spec:
       prometheus: http://prometheus-operated.{{ .Release.Namespace }}.svc.cluster.local:9090
       gallery:
         enabled: false
-      # Badge ids are also listed in cloudflare/kromgo-worker/worker.js
       badges:
         - id: talos_version
           title: Talos
-          query: label_replace(node_os_info{name="Talos"}, "version_id", "$1", "version_id", "v(.+)")
+          query: max by (version_id) (label_replace(node_os_info{name="Talos"}, "version_id", "$1", "version_id", "v(.+)"))
           valueExpr: labels["version_id"]
           icon: si:talos
         - id: kubernetes_version
           title: Kubernetes
-          query: label_replace(kubernetes_build_info{service="kubernetes"}, "git_version", "$1", "git_version", "v(.+)")
+          query: max by (git_version) (label_replace(kubernetes_build_info{service="kubernetes"}, "git_version", "$1", "git_version", "v(.+)"))
           valueExpr: labels["git_version"]
           icon: si:kubernetes
         - id: flux_version
           title: Flux
-          query: label_replace(flux_instance_info, "revision", "$1", "revision", "v(.+)@sha256:.+")
+          query: max by (revision) (label_replace(flux_instance_info, "revision", "$1", "revision", "v(.+)@sha256:.+"))
           valueExpr: labels["revision"]
           icon: si:flux
         - id: cluster_age
@@ -67,7 +66,7 @@ spec:
         - id: cluster_alert_count
           title: Alerts
           # Subtract the always-firing Watchdog alert
-          query: alertmanager_alerts{state="active"} - 1
+          query: max(alertmanager_alerts{state="active"}) - 1
           colorExpr: 'colorScale(result, [1.0], ["green", "red"])'
     httpRoute:
       enabled: true
