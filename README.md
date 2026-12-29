@@ -11,10 +11,23 @@ _... managed with Flux, Renovate, and GitHub Actions_ 🤖
 <div align="center">
 
 [![Discord](https://img.shields.io/discord/673534664354430999?label&logo=discord&logoColor=white&color=blue)](https://discord.gg/home-operations)&nbsp;&nbsp;
-[![Talos](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FJ55%2Fhome-cluster%2Fmain%2Ftalos%2Ftopf.yaml&query=%24.talosVersion&label=Talos&logo=talos&logoColor=white&color=blue)](https://www.talos.dev)&nbsp;&nbsp;
-[![Kubernetes](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FJ55%2Fhome-cluster%2Fmain%2Ftalos%2Ftopf.yaml&query=%24.kubernetesVersion&label=Kubernetes&logo=kubernetes&logoColor=white&color=blue)](https://kubernetes.io)&nbsp;&nbsp;
-[![Flux](https://img.shields.io/badge/Flux-GitOps-blue?logo=flux&logoColor=white)](https://fluxcd.io)&nbsp;&nbsp;
+[![Talos](https://stats.j55.workers.dev/talos_version)](https://www.talos.dev)&nbsp;&nbsp;
+[![Kubernetes](https://stats.j55.workers.dev/kubernetes_version)](https://kubernetes.io)&nbsp;&nbsp;
+[![Flux](https://stats.j55.workers.dev/flux_version)](https://fluxcd.io)&nbsp;&nbsp;
 [![Renovate](https://img.shields.io/badge/Renovate-enabled-blue?logo=renovate&logoColor=white)](./.renovaterc.json5)
+
+</div>
+
+<div align="center">
+
+![Age](https://stats.j55.workers.dev/cluster_age)&nbsp;&nbsp;
+![Uptime](https://stats.j55.workers.dev/cluster_uptime)&nbsp;&nbsp;
+![Nodes](https://stats.j55.workers.dev/cluster_node_count)&nbsp;&nbsp;
+![Pods](https://stats.j55.workers.dev/cluster_pod_count)&nbsp;&nbsp;
+![CPU](https://stats.j55.workers.dev/cluster_cpu_usage)&nbsp;&nbsp;
+![Memory](https://stats.j55.workers.dev/cluster_memory_usage)&nbsp;&nbsp;
+![UPS load](https://stats.j55.workers.dev/ups_load)&nbsp;&nbsp;
+![Alerts](https://stats.j55.workers.dev/cluster_alert_count)
 
 </div>
 
