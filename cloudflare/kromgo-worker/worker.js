@@ -1,6 +1,7 @@
 // Cloudflare Worker that relays kromgo badges, so the README never names the cluster's domain.
-// Deployed by hand in the Cloudflare dashboard; Flux does not manage this file.
-// Needs one secret, ORIGIN, set to the kromgo URL (https://kromgo.<secret-domain>).
+// Deployed with `npx wrangler deploy` from this folder; Flux does not manage it.
+// It reaches kromgo through the Cloudflare Tunnel with a Workers VPC binding (see wrangler.jsonc.example),
+// so kromgo needs no public hostname. Going through one, Bot Fight Mode challenged the request.
 
 // Keep in step with the badge ids in kubernetes/apps/observability/kromgo/app/helmrelease.yaml
 const BADGES = new Set([
@@ -17,6 +18,9 @@ const BADGES = new Set([
   "cluster_alert_count",
 ]);
 
+// kromgo's address inside the cluster. The VPC Service decides where the request actually goes.
+const KROMGO_URL = "http://kromgo.observability.svc.cluster.local:8080";
+
 const reply = (status, text) =>
   new Response(text, { status, headers: { "cache-control": "no-store" } });
 
@@ -25,9 +29,9 @@ export default {
     const id = new URL(request.url).pathname.slice(1);
     if (!BADGES.has(id)) return reply(404, "Not found");
 
-    // Errors and redirects are replaced, so nothing from the origin can reveal its hostname.
+    // Errors and redirects are replaced, so nothing from inside the cluster leaks through.
     try {
-      const res = await fetch(`${env.ORIGIN}/badges/${id}`, { redirect: "manual" });
+      const res = await env.KROMGO.fetch(`${KROMGO_URL}/badges/${id}`, { redirect: "manual" });
       if (!res.ok) return reply(502, "Unavailable");
 
       return new Response(res.body, {

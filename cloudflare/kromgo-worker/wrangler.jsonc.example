@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "stats",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Copy this file to wrangler.jsonc (ignored by Git) and fill in the ID of your VPC Service
+  // (Cloudflare dashboard > Workers VPC).
+  "vpc_services": [{ "binding": "KROMGO", "service_id": "REPLACE_WITH_SERVICE_ID" }],
+}

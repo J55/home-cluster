@@ -25,3 +25,5 @@ Thumbs.db
 # topf render writes plaintext secrets here
 talos/output/
 /output/
+.wrangler/
+cloudflare/kromgo-worker/wrangler.jsonc
