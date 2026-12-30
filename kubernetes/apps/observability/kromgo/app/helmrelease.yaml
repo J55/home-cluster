@@ -72,10 +72,11 @@ spec:
       enabled: true
       annotations:
         gatus.home-operations.com/endpoint: |-
+          guarded: false
           conditions: ["[STATUS] == 200"]
           path: /badges/talos_version
       parentRefs:
-        - name: envoy-external
+        - name: envoy-internal
           namespace: network
           sectionName: https
       hostnames:
