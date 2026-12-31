@@ -38,6 +38,9 @@ spec:
               MEDIA_SERVER_PLEX_TYPE: plex
               MEDIA_SERVER_PLEX_SLUG: plex
               MEDIA_SERVER_PLEX_URL: http://plex.default.svc.cluster.local:32400
+              MEDIA_SERVER_DISPATCHARR_TYPE: dispatcharr
+              MEDIA_SERVER_DISPATCHARR_SLUG: dispatcharr
+              MEDIA_SERVER_DISPATCHARR_URL: http://dispatcharr.default.svc.cluster.local:9191
               ENABLE_LIVE_TV: true
               ENABLE_MUSIC: true
               ENABLE_TAUTULLI_COMPAT_API: true
