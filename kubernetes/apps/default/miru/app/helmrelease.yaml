@@ -1,0 +1,128 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: miru
+  interval: 1h
+  values:
+    controllers:
+      miru:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/hononeko/miru
+              tag: 2.12.0@sha256:9064a6544d7afbfc9223e5c1b1c4ce9daea8d70e8004fe7fadcd123e32229cac
+            env:
+              TZ: America/New_York
+              MIRU_PORT: &port 8080
+              MIRU_TRUST_PROXY_HEADERS: true
+              DB_ENGINE: postgres
+              DATABASE_URL: jdbc:postgresql://miru-postgres-rw.default.svc.cluster.local:5432/miru
+              DATABASE_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: miru-postgres-app
+                    key: username
+              DATABASE_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: miru-postgres-app
+                    key: password
+              MEDIA_SERVER_PLEX_TYPE: plex
+              MEDIA_SERVER_PLEX_SLUG: plex
+              MEDIA_SERVER_PLEX_URL: http://plex.default.svc.cluster.local:32400
+              ENABLE_LIVE_TV: true
+              ENABLE_MUSIC: true
+              ENABLE_TAUTULLI_COMPAT_API: true
+              METRICS_ENABLED: true
+              METRICS_PORT: &metricsPort 9090
+              TELEMETRY_ENABLED: false
+              UPDATE_CHECK_ENABLED: false
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 2
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+          metrics:
+            port: *metricsPort
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: metrics
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.${SECRET_DOMAIN}"
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/icon: https://miru.${SECRET_DOMAIN}/icon-192.png
+          gethomepage.dev/name: Miru
+          gethomepage.dev/group: Media
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      data:
+        type: emptyDir
+      tmp:
+        type: emptyDir
