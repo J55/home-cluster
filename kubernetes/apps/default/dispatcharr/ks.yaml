@@ -6,6 +6,7 @@ metadata:
   name: dispatcharr
 spec:
   components:
+    - ../../../../components/gpu
     - ../../../../components/volsync
   dependsOn:
     - name: rook-ceph-cluster
