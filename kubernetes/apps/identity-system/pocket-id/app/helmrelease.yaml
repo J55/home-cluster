@@ -117,8 +117,9 @@ spec:
           gethomepage.dev/name: Pocket ID
           gethomepage.dev/group: Infrastructure
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - backendRefs:
               - identifier: app
