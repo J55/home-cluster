@@ -46,6 +46,11 @@ spec:
               ENABLE_TAUTULLI_COMPAT_API: true
               METRICS_ENABLED: true
               METRICS_PORT: &metricsPort 9090
+              OIDC_ADMIN_GROUPS: admins
+              OIDC_DISPLAY_NAME: Pocket ID
+              OIDC_ENABLED: true
+              OIDC_ISSUER_URL: https://id.${SECRET_DOMAIN}
+              OIDC_REDIRECT_URI: https://miru.${SECRET_DOMAIN}/api/v1/auth/oidc/callback
               TELEMETRY_ENABLED: false
               UPDATE_CHECK_ENABLED: false
             envFrom:

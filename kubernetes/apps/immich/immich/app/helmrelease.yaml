@@ -21,6 +21,9 @@ spec:
         reloader.stakater.com/auto: "true"
       env:
         TZ: America/New_York
+      envFrom:
+        - secretRef:
+            name: immich-secret
       persistence:
         data:
           volume:
@@ -75,6 +78,10 @@ spec:
           enabled: false
       ffmpeg:
         accel: qsv
+      oauth:
+        enabled: true
+        issuerUrl: https://id.${SECRET_DOMAIN}
+        buttonText: Login with Pocket ID
     database:
       existingSecret: immich-postgres-app
     redis:
